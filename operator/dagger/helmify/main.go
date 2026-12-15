@@ -33,27 +33,36 @@ type Helmify struct {
 func (m *Helmify) Run(
 	// source is the directory containing the source code for the project
 	source *dagger.Directory,
-	// Version of the kustomize image to use
-	// renovate image: datasource=docker depName=registry.k8s.io/kustomize/kustomize versioning=docker
-	// +default="registry.k8s.io/kustomize/kustomize:v5.8.3@sha256:429eda4a1c76a7de458d0c4ca3ded9b5d764899ff6bdaeccc1d98b1b6ee873e4"
+	// Multi-arch base image used to run kustomize and helmify
+	// renovate image: datasource=docker depName=alpine versioning=docker
+	// +default="alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f"
 	// +optional
-	kustomizeImage string,
+	baseImage string,
+	// Version of kustomize to use.
+	// renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/(?<version>.*)$
+	// +default="v5.8.3"
+	// +optional
+	kustomizeVersion string,
 	// Version of Helmify to use.
 	// renovate: datasource=github-tags depName=arttor/helmify versioning=semver
 	// +default="v0.4.20"
 	// +optional
 	helmifyVersion string,
 ) *dagger.Directory {
-	ctr := dag.Container().From(kustomizeImage).
+	// Download the binaries matching the container architecture
+	install := fmt.Sprintf(`set -e
+case "$(uname -m)" in
+  x86_64) arch=amd64; helmify_arch=x86_64 ;;
+  aarch64) arch=arm64; helmify_arch=arm64 ;;
+esac
+wget -qO- https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%%2F%[1]s/kustomize_%[1]s_linux_$arch.tar.gz | tar xz -C /usr/local/bin kustomize
+wget -qO- https://github.com/arttor/helmify/releases/download/%[2]s/helmify_Linux_$helmify_arch.tar.gz | tar xz -C /usr/local/bin helmify
+`, kustomizeVersion, helmifyVersion)
+
+	ctr := dag.Container().From(baseImage).
+		WithExec([]string{"sh", "-c", install}).
 		WithMountedDirectory("/src", source).
 		WithWorkdir("/src").
-		WithExec([]string{
-			"sh", "-c",
-			fmt.Sprintf(
-				"wget https://github.com/arttor/helmify/releases/download/%v/helmify_Linux_$(uname -m).tar.gz -O - | tar xz -C /app",
-				helmifyVersion,
-			),
-		}).
 		WithExec([]string{
 			"sh", "-c",
 			"kustomize build default | helmify -crd-dir -add-webhook-option",
