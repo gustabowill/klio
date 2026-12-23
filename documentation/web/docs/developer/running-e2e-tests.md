@@ -155,14 +155,19 @@ The E2E tests are located in `operator/test/e2e/` and include:
    - `RecoverReplicaCluster`: replica cluster creation from backup
 - **`tablespace_recovery_test.go`** - Recovery preserving PostgreSQL
   tablespaces (`RecoverClusterWithTablespaces`)
-- **`tier2_recovery_test.go`** - Recovery from tier2 S3 storage
-  (`RecoverClusterFromTier2`)
-- **`tier2_pitr_test.go`** - Point-in-time recovery from tier2 storage
-  (`RecoverClusterFromTier2Pitr`)
+- **`tier2_s3_recovery_test.go`** - Recovery from tier2 S3 storage
+  (`RecoverClusterFromTier2OnS3`)
+- **`tier2_pitr_test.go`** - Point-in-time recovery from tier2 storage,
+  run on S3 (`RecoverClusterFromTier2Pitr`)
 - **`tier2_recovery_common_test.go`** - Shared tier2 recovery helpers used
   by both of the above; also asserts that the read-only (tier2-only)
   recovery Server gets the unified `klio` PVC/mount, same as a tier1
   server
+- **`tier2_gcs_recovery_test.go`** - Recovery from a tier2 stored on
+  Google Cloud Storage: relays a base backup and its WAL files to a GCS
+  emulator and recovers a cluster reading tier2 only. The `Server`
+  resource cannot configure GCS yet, so the test enables it through the
+  pod template (`RecoverClusterFromTier2OnGCS`)
 - **`retention_test.go`** - Combined tier1/tier2 retention tests:
    - `LatestRetention`: with `latest: 1` on tier1 and `latest: 2` on tier2,
     verifies both tiers converge to their configured backup count and

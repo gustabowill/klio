@@ -365,10 +365,10 @@ func buildTier2ScenarioResources(namespace string, instances int) *tier2Scenario
 		IdentityFileName:        "identity.txt",
 	}
 
-	klioServer := klio.GetServerWithTier2Object(
+	klioServer := klio.GetServerWithTier2OnS3Object(
 		tier2KlioServerName,
 		namespace,
-		klio.ServerWithTier2TemplateOptions{
+		klio.ServerWithTier2OnS3TemplateOptions{
 			Image:              testCfg.ServerImage,
 			StorageClass:       testCfg.StorageClass,
 			TLSSecretName:      serverCertificate.Spec.SecretName,
@@ -420,10 +420,10 @@ func buildTier2ScenarioResources(namespace string, instances int) *tier2Scenario
 		tier2RestoredClientCertName, namespace, tier2SourceClientCertName+"@"+tier2SourceClusterName,
 		recoveryServerCAIssuer)
 
-	recoveryServer := klio.GetReadOnlyTier2ServerObject(
+	recoveryServer := klio.GetReadOnlyTier2OnS3ServerObject(
 		tier2KlioReadOnlyServerName,
 		namespace,
-		klio.ServerWithTier2TemplateOptions{
+		klio.ServerWithTier2OnS3TemplateOptions{
 			ServerTemplateOptions: klio.ServerTemplateOptions{
 				Image:              testCfg.ServerImage,
 				StorageClass:       testCfg.StorageClass,

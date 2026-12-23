@@ -27,6 +27,11 @@ import (
 
 // NewTier2PitrFeatureConfig creates a new tier2 PITR feature configuration.
 // It reuses machinery's PitrFeature and injects tier2-specific logic via MutateRecoveryCluster.
+//
+// The tier 2 of this test is stored on S3 (RustFS), but the backend is not
+// what it checks: it checks point-in-time recovery from tier 2. How each
+// backend stores and serves the data is covered by the per-backend recovery
+// tests (e.g. RecoverClusterFromTier2OnS3 and RecoverClusterFromTier2OnGCS).
 func NewTier2PitrFeatureConfig(
 	name string, instances int, namespace string,
 ) machineryFeatures.RecoveryFeatureConfig {
@@ -34,7 +39,7 @@ func NewTier2PitrFeatureConfig(
 	res := buildTier2ScenarioResources(namespace, instances)
 
 	// Create scenario from shared resources
-	scenario := &tier2RecoveryScenario{
+	scenario := &tier2S3RecoveryScenario{
 		namespace:                       res.Namespace,
 		issuer:                          res.Issuer,
 		rustfsSecret:                    res.RustfsSecret,

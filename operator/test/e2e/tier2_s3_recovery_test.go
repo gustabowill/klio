@@ -42,8 +42,8 @@ import (
 	"github.com/cloudnative-pg/klio/operator/test/machinery/pkg/namespaces"
 )
 
-// tier2RecoveryScenario contains all resources needed for tier2 recovery testing.
-type tier2RecoveryScenario struct {
+// tier2S3RecoveryScenario contains all resources needed for tier2 recovery testing.
+type tier2S3RecoveryScenario struct {
 	// Common
 	namespace *corev1.Namespace
 	issuer    *certmanagerv1.Issuer
@@ -82,7 +82,7 @@ type tier2RecoveryScenario struct {
 }
 
 // Setup creates all resources except RecoverySource (which is created in the mutator).
-func (s *tier2RecoveryScenario) Setup(
+func (s *tier2S3RecoveryScenario) Setup(
 	ctx context.Context,
 	t *testing.T,
 	cfg *envconf.Config,
@@ -151,7 +151,7 @@ func (s *tier2RecoveryScenario) Setup(
 }
 
 // Teardown deletes all resources.
-func (s *tier2RecoveryScenario) Teardown(
+func (s *tier2S3RecoveryScenario) Teardown(
 	ctx context.Context,
 	t *testing.T,
 	cfg *envconf.Config,
@@ -169,7 +169,7 @@ func (s *tier2RecoveryScenario) Teardown(
 }
 
 // deployRecoveryServer creates the second Klio Server after tier2 replication.
-func (s *tier2RecoveryScenario) deployRecoveryServer(
+func (s *tier2S3RecoveryScenario) deployRecoveryServer(
 	ctx context.Context,
 	_ *cnpgv1.Cluster,
 	r *resources.Resources,
@@ -185,15 +185,15 @@ func (s *tier2RecoveryScenario) deployRecoveryServer(
 		})
 }
 
-// NewTier2RecoveryFeatureConfig creates a new tier2 recovery feature configuration.
-func NewTier2RecoveryFeatureConfig(
+// NewTier2S3RecoveryFeatureConfig creates a new tier2 recovery feature configuration.
+func NewTier2S3RecoveryFeatureConfig(
 	name string, instances int, namespace string,
 ) machineryFeatures.RecoveryFeatureConfig {
 	// Build all resources using the shared builder
 	res := buildTier2ScenarioResources(namespace, instances)
 
 	// Create scenario from shared resources
-	scenario := &tier2RecoveryScenario{
+	scenario := &tier2S3RecoveryScenario{
 		namespace:                       res.Namespace,
 		issuer:                          res.Issuer,
 		rustfsSecret:                    res.RustfsSecret,
@@ -234,8 +234,8 @@ func NewTier2RecoveryFeatureConfig(
 	return recoveryConfig
 }
 
-// RecoverClusterFromTier2 returns a RecoveryFeature for tier2 recovery testing.
-func RecoverClusterFromTier2(namespace string) *machineryFeatures.RecoveryFeature {
+// RecoverClusterFromTier2OnS3 returns a RecoveryFeature for tier2 recovery testing.
+func RecoverClusterFromTier2OnS3(namespace string) *machineryFeatures.RecoveryFeature {
 	return machineryFeatures.NewRecoveryFeature(
-		NewTier2RecoveryFeatureConfig("RecoverClusterFromTier2", 1, namespace))
+		NewTier2S3RecoveryFeatureConfig("RecoverClusterFromTier2OnS3", 1, namespace))
 }
